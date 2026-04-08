@@ -1,0 +1,2155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>SageGap · Agentic Build Plan</title>
+
+<!-- PWA META -->
+<meta name="application-name" content="SageGap Plan">
+<meta name="apple-mobile-web-app-title" content="SageGap">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#080c10" id="theme-color-meta">
+<meta name="description" content="SageGap 60-Day Agentic Build Plan — David Johnson III">
+
+<!-- PWA MANIFEST (injected via JS below) -->
+<link rel="manifest" id="pwa-manifest">
+
+<!-- APPLE TOUCH ICONS (inline SVG → canvas → dataURL, set by JS) -->
+<link rel="apple-touch-icon" id="apple-touch-icon">
+<link rel="icon" type="image/png" id="favicon">
+
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* ── DARK MODE (default) ── */
+:root {
+  --bg: #080c10;
+  --surface: #0f1520;
+  --surface2: #162030;
+  --border: #1e2d42;
+  --border2: #243550;
+  --sage: #4ade9a;
+  --sage-dim: #1a4035;
+  --sage-mid: #2d7a5a;
+  --amber: #f0a84a;
+  --amber-dim: #3d2810;
+  --red: #e05555;
+  --blue: #4a9ef0;
+  --text: #e8f0f8;
+  --text-dim: #6a8aaa;
+  --text-mid: #9ab5cc;
+  --accent-line: rgba(74, 222, 154, 0.15);
+  --header-bg: rgba(15,21,32,0.98);
+  --grid-color: rgba(74,222,154,0.03);
+  --glow-color: rgba(74,222,154,0.06);
+}
+
+/* ── LIGHT MODE ── */
+html.light {
+  --bg: #f0f6f2;
+  --surface: #ffffff;
+  --surface2: #e4efe8;
+  --border: #bdd5c6;
+  --border2: #9cbfae;
+  --sage: #1a7a4a;
+  --sage-dim: #d2ead9;
+  --sage-mid: #2d9a60;
+  --amber: #9a5a08;
+  --amber-dim: #fdefd5;
+  --red: #b02828;
+  --blue: #1a55b0;
+  --text: #081510;
+  --text-dim: #3a5848;
+  --text-mid: #1e4030;
+  --accent-line: rgba(26,122,74,0.12);
+  --header-bg: rgba(240,246,242,0.98);
+  --grid-color: rgba(26,122,74,0.04);
+  --glow-color: rgba(26,122,74,0.05);
+}
+
+/* ── THEME TOGGLE ── */
+.theme-toggle {
+  position: fixed;
+  top: 1.2rem;
+  right: 1.5rem;
+  z-index: 1000;
+  background: var(--surface);
+  border: 1px solid var(--border2);
+  color: var(--text-mid);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  padding: 0.45rem 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+}
+
+.theme-toggle:hover {
+  border-color: var(--sage);
+  color: var(--sage);
+  background: var(--sage-dim);
+}
+
+.toggle-icon { font-size: 1rem; line-height: 1; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  line-height: 1.7;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* GRID BACKGROUND */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid-color) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+  background-size: 40px 40px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* GLOW */
+body::after {
+  content: '';
+  position: fixed;
+  top: -200px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 800px;
+  height: 500px;
+  background: radial-gradient(ellipse, var(--glow-color) 0%, transparent 70%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* ── HEADER ── */
+header {
+  position: relative;
+  z-index: 10;
+  padding: 3rem 4rem 2.5rem;
+  border-bottom: 1px solid var(--border);
+  background: linear-gradient(180deg, var(--header-bg) 0%, rgba(8,12,16,0) 100%);
+}
+
+.header-eyebrow {
+  font-size: 0.65rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--sage);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.header-eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  background: var(--sage);
+}
+
+h1 {
+  font-family: 'Syne', sans-serif;
+  font-size: clamp(2.8rem, 6vw, 5.5rem);
+  font-weight: 800;
+  line-height: 0.95;
+  letter-spacing: -0.03em;
+  margin-bottom: 1.2rem;
+}
+
+h1 .brand {
+  color: var(--sage);
+  display: block;
+}
+
+h1 .sub {
+  color: var(--text-mid);
+  font-weight: 400;
+  font-size: 0.45em;
+  letter-spacing: 0.05em;
+  display: block;
+  margin-top: 0.5rem;
+  font-family: 'Instrument Serif', serif;
+  font-style: italic;
+}
+
+.header-stats {
+  display: flex;
+  gap: 2.5rem;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  flex-wrap: wrap;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.stat-label {
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+.stat-value {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.stat-value.green { color: var(--sage); }
+.stat-value.amber { color: var(--amber); }
+
+/* ── TIMELINE CONTROLLER ── */
+.timeline-controller {
+  position: relative;
+  z-index: 10;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  padding: 1.8rem 4rem;
+}
+
+.tc-inner {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+
+.tc-label {
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  white-space: nowrap;
+}
+
+.tc-display {
+  font-family: 'Syne', sans-serif;
+  font-size: 2rem;
+  font-weight: 800;
+  color: var(--sage);
+  min-width: 4rem;
+  text-align: center;
+  line-height: 1;
+}
+
+.tc-display span {
+  font-size: 0.9rem;
+  font-weight: 400;
+  color: var(--text-dim);
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  margin-top: 0.2rem;
+}
+
+.tc-slider-wrap {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.tc-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  background: var(--border2);
+  outline: none;
+  border-radius: 2px;
+  cursor: pointer;
+}
+
+.tc-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--sage);
+  cursor: pointer;
+  box-shadow: 0 0 12px rgba(74,222,154,0.5);
+  transition: box-shadow 0.2s;
+}
+
+.tc-slider::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 20px rgba(74,222,154,0.8);
+}
+
+html.light .tc-slider::-webkit-slider-thumb {
+  box-shadow: 0 0 12px rgba(26,122,74,0.4);
+}
+
+html.light .tc-slider::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 20px rgba(26,122,74,0.7);
+}
+
+/* Smooth theme transitions */
+body, header, .timeline-controller, .mission, .phase,
+.stack-card, .vl-step, .progress-bar-wrap, footer,
+.exit-condition, .timeline-visual, .conquest-table th,
+.conquest-table td, .preset-btn, .phase-status-btn {
+  transition: background 0.3s ease, border-color 0.3s ease, color 0.3s ease, box-shadow 0.3s ease;
+}
+
+.tc-marks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.58rem;
+  color: var(--text-dim);
+  letter-spacing: 0.05em;
+}
+
+.tc-presets {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.preset-btn {
+  padding: 0.3rem 0.7rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.1em;
+  background: transparent;
+  border: 1px solid var(--border2);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+  text-transform: uppercase;
+}
+
+.preset-btn:hover, .preset-btn.active {
+  border-color: var(--sage);
+  color: var(--sage);
+  background: var(--sage-dim);
+}
+
+.tc-note {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  font-style: italic;
+  margin-top: 0.4rem;
+}
+
+/* ── MAIN ── */
+main {
+  position: relative;
+  z-index: 5;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 3rem 4rem 5rem;
+}
+
+/* ── SECTION HEADER ── */
+.section-head {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  margin: 4rem 0 1.5rem;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.section-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: var(--sage);
+  letter-spacing: 0.2em;
+}
+
+.section-title {
+  font-family: 'Instrument Serif', serif;
+  font-size: 1.3rem;
+  font-style: italic;
+  color: var(--text);
+}
+
+/* ── MISSION BLOCK ── */
+.mission {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--sage);
+  padding: 2rem 2.5rem;
+  margin-bottom: 1rem;
+  position: relative;
+  overflow: hidden;
+}
+
+.mission::before {
+  content: 'MISSION';
+  position: absolute;
+  top: 1rem;
+  right: 1.5rem;
+  font-size: 0.55rem;
+  letter-spacing: 0.3em;
+  color: var(--sage);
+  opacity: 0.4;
+}
+
+.mission p {
+  font-family: 'Instrument Serif', serif;
+  font-size: 1.05rem;
+  font-style: italic;
+  color: var(--text-mid);
+  line-height: 1.8;
+}
+
+.mission strong {
+  color: var(--sage);
+  font-style: normal;
+}
+
+/* ── PHASE CARDS ── */
+.phases {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  border: 1px solid var(--border);
+}
+
+.phase {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  transition: background 0.2s;
+}
+
+.phase:last-child { border-bottom: none; }
+.phase:hover { background: var(--surface2); }
+
+.phase-header {
+  display: grid;
+  grid-template-columns: 56px 1fr auto auto;
+  align-items: center;
+  gap: 1.2rem;
+  padding: 1.2rem 1.5rem;
+  cursor: pointer;
+  position: relative;
+}
+
+.phase-index {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.6rem;
+  font-weight: 800;
+  color: var(--border2);
+  line-height: 1;
+  text-align: center;
+  transition: color 0.3s;
+}
+
+.phase.active .phase-index { color: var(--sage); }
+
+.phase-title-block h3 {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.2rem;
+  letter-spacing: -0.01em;
+}
+
+.phase-window {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sage);
+  font-weight: 500;
+}
+
+.phase-status-btn {
+  padding: 0.25rem 0.7rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+  white-space: nowrap;
+}
+
+.phase-status-btn.in-progress {
+  border-color: var(--amber);
+  color: var(--amber);
+  background: var(--amber-dim);
+}
+
+.phase-status-btn.complete {
+  border-color: var(--sage);
+  color: var(--sage);
+  background: var(--sage-dim);
+}
+
+.phase-chevron {
+  font-size: 0.7rem;
+  color: var(--text-dim);
+  transition: transform 0.25s ease;
+  padding: 0 0.3rem;
+}
+
+.phase.open .phase-chevron { transform: rotate(180deg); }
+
+/* PHASE BODY */
+.phase-body {
+  display: none;
+  padding: 0 1.5rem 1.8rem 4.5rem;
+  animation: slideDown 0.25s ease;
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.phase.open .phase-body { display: block; }
+
+.phase-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+}
+
+@media (max-width: 700px) {
+  .phase-grid { grid-template-columns: 1fr; }
+  header, .timeline-controller, main { padding-left: 1.2rem; padding-right: 1.2rem; }
+  .phase-header { grid-template-columns: 40px 1fr auto auto; gap: 0.8rem; }
+}
+
+.phase-col h4 {
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  margin-bottom: 0.8rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.task-list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.task-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  font-size: 0.8rem;
+  color: var(--text-mid);
+  line-height: 1.5;
+}
+
+.task-list li::before {
+  content: '›';
+  color: var(--sage);
+  font-weight: 700;
+  flex-shrink: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+
+.task-list li strong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.exit-condition {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-left: 2px solid var(--sage);
+  padding: 0.9rem 1.2rem;
+  margin-top: 1rem;
+}
+
+.exit-condition .ec-label {
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--sage);
+  margin-bottom: 0.3rem;
+}
+
+.exit-condition p {
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+/* ── TIMELINE BAR ── */
+.timeline-bar-section {
+  margin-bottom: 3rem;
+}
+
+.timeline-visual {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.5rem 2rem;
+  overflow-x: auto;
+}
+
+.tl-label-row {
+  display: flex;
+  margin-bottom: 0.6rem;
+  font-size: 0.6rem;
+  color: var(--text-dim);
+  letter-spacing: 0.08em;
+}
+
+.tl-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+}
+
+.tl-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.tl-row-label {
+  font-size: 0.65rem;
+  color: var(--text-mid);
+  min-width: 120px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tl-track {
+  flex: 1;
+  height: 24px;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  position: relative;
+  min-width: 200px;
+}
+
+.tl-fill {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  padding: 0 0.5rem;
+  font-size: 0.58rem;
+  color: rgba(0,0,0,0.7);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  transition: width 0.6s ease, left 0.6s ease;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.tl-day-markers {
+  display: flex;
+  margin-top: 0.4rem;
+  font-size: 0.55rem;
+  color: var(--border2);
+  padding-left: 137px;
+}
+
+/* ── STACK GRID ── */
+.stack-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 1px;
+  border: 1px solid var(--border);
+  margin-top: 0;
+}
+
+.stack-card {
+  background: var(--surface);
+  padding: 1.2rem 1.5rem;
+  border: none;
+  transition: background 0.2s;
+}
+
+.stack-card:hover { background: var(--surface2); }
+
+.sc-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.2rem;
+}
+
+.sc-role {
+  font-size: 0.58rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--sage);
+  margin-bottom: 0.6rem;
+}
+
+.sc-why {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+.sc-cost {
+  margin-top: 0.6rem;
+  font-size: 0.65rem;
+  color: var(--amber);
+  opacity: 0.8;
+}
+
+/* ── CONQUEST TABLE ── */
+.conquest-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.78rem;
+  border: 1px solid var(--border);
+}
+
+.conquest-table th {
+  background: var(--surface2);
+  color: var(--sage);
+  padding: 0.7rem 1rem;
+  text-align: left;
+  font-size: 0.58rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  font-weight: 500;
+  border-bottom: 1px solid var(--border);
+}
+
+.conquest-table td {
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  color: var(--text-mid);
+}
+
+.conquest-table tr:last-child td { border-bottom: none; }
+.conquest-table tr:hover td { background: var(--surface2); }
+
+.ct-domain {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  color: var(--text);
+  font-size: 0.82rem;
+}
+
+.phase-tag {
+  display: inline-block;
+  padding: 0.1rem 0.45rem;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  border: 1px solid var(--border2);
+  text-transform: uppercase;
+  color: var(--text-dim);
+}
+
+/* ── VOICE LOOP ── */
+.voice-loop {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1px;
+  border: 1px solid var(--border);
+}
+
+@media (max-width: 800px) {
+  .voice-loop { grid-template-columns: 1fr; }
+}
+
+.vl-step {
+  background: var(--surface);
+  padding: 1.5rem;
+  position: relative;
+  transition: background 0.2s;
+}
+
+.vl-step:hover { background: var(--surface2); }
+
+.vl-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 2.5rem;
+  font-weight: 800;
+  color: var(--border2);
+  line-height: 1;
+  margin-bottom: 0.8rem;
+}
+
+.vl-title {
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--sage);
+  margin-bottom: 0.4rem;
+}
+
+.vl-desc {
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  line-height: 1.5;
+}
+
+/* ── PROGRESS TRACKER ── */
+.progress-bar-wrap {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 1.5rem 2rem;
+  margin-bottom: 3rem;
+}
+
+.progress-label-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.8rem;
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+}
+
+.progress-track {
+  height: 6px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--sage-mid), var(--sage));
+  border-radius: 3px;
+  transition: width 0.5s ease;
+  box-shadow: 0 0 10px rgba(74,222,154,0.4);
+}
+
+.progress-phases {
+  display: flex;
+  margin-top: 0.6rem;
+  gap: 1px;
+}
+
+.progress-phase-seg {
+  height: 3px;
+  transition: background 0.3s;
+}
+
+html.light .progress-fill {
+  box-shadow: 0 0 8px rgba(26,122,74,0.3);
+}
+
+/* ── FOOTER ── */
+footer {
+  position: relative;
+  z-index: 5;
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  padding: 2rem 4rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+
+.footer-brand {
+  font-family: 'Syne', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--sage);
+}
+
+.footer-meta {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  letter-spacing: 0.1em;
+  text-align: right;
+}
+
+/* UTILITY */
+.tag-sg { color: var(--sage); border-color: var(--sage-mid); }
+.tag-am { color: var(--amber); border-color: #5a3a1a; }
+
+/* SESSION CLOSER PANEL */
+.session-panel {
+  position: relative; z-index: 5;
+  background: var(--surface);
+  border-top: 2px solid var(--sage);
+  padding: 2.5rem 4rem;
+}
+.session-panel-inner { max-width: 1200px; margin: 0 auto; }
+.session-title {
+  font-family: 'Syne', sans-serif; font-size: 1rem; font-weight: 800;
+  color: var(--sage); letter-spacing: 0.05em; margin-bottom: 0.3rem;
+  display: flex; align-items: center; gap: 0.6rem;
+}
+.session-subtitle {
+  font-size: 0.68rem; color: var(--text-dim); letter-spacing: 0.08em;
+  margin-bottom: 1.8rem; font-style: italic;
+}
+.session-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+@media (max-width: 700px) {
+  .session-grid { grid-template-columns: 1fr; }
+  .session-panel { padding: 2rem 1.2rem; }
+}
+.checklist-wrap h4, .sync-wrap h4 {
+  font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase;
+  color: var(--text-dim); margin-bottom: 0.8rem;
+  padding-bottom: 0.4rem; border-bottom: 1px solid var(--border);
+}
+.checklist { list-style: none; display: flex; flex-direction: column; gap: 0.5rem; }
+.checklist li {
+  display: flex; align-items: flex-start; gap: 0.8rem;
+  cursor: pointer; padding: 0.5rem 0.7rem;
+  border: 1px solid transparent; transition: all 0.15s; user-select: none;
+}
+.checklist li:hover { border-color: var(--border); background: var(--surface2); }
+.checklist li.checked { opacity: 0.5; }
+.cl-box {
+  width: 14px; height: 14px; border: 1.5px solid var(--border2);
+  flex-shrink: 0; margin-top: 0.15rem;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 0.6rem; color: var(--sage); transition: all 0.15s;
+}
+.checklist li.checked .cl-box { background: var(--sage-dim); border-color: var(--sage); }
+.cl-text { font-size: 0.78rem; color: var(--text-mid); line-height: 1.4; }
+.checklist li.checked .cl-text { text-decoration: line-through; color: var(--text-dim); }
+.cl-step-num { font-size: 0.58rem; color: var(--sage); font-weight: 700; letter-spacing: 0.1em; display: block; margin-bottom: 0.1rem; }
+.checklist-progress { margin-top: 0.8rem; display: flex; align-items: center; gap: 0.8rem; }
+.cl-track { flex: 1; height: 3px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.cl-fill { height: 100%; background: var(--sage); border-radius: 2px; transition: width 0.3s ease; }
+.cl-pct { font-size: 0.62rem; color: var(--text-dim); min-width: 2.5rem; text-align: right; }
+.cl-reset {
+  font-size: 0.6rem; color: var(--text-dim); background: none; border: none;
+  cursor: pointer; padding: 0; letter-spacing: 0.08em; text-transform: uppercase;
+  transition: color 0.15s; font-family: 'JetBrains Mono', monospace;
+}
+.cl-reset:hover { color: var(--sage); }
+
+/* SYNC BUTTONS */
+.sync-actions { display: flex; flex-direction: column; gap: 0.6rem; }
+.sync-btn {
+  display: flex; align-items: center; gap: 0.8rem;
+  padding: 0.8rem 1.2rem; background: var(--surface2);
+  border: 1px solid var(--border); color: var(--text-mid);
+  font-family: 'JetBrains Mono', monospace; font-size: 0.72rem;
+  letter-spacing: 0.05em; cursor: pointer; transition: all 0.2s;
+  text-align: left; width: 100%;
+}
+.sync-btn:hover { border-color: var(--sage); color: var(--text); background: var(--sage-dim); }
+.sync-btn .sb-icon { font-size: 1rem; flex-shrink: 0; }
+.sync-btn .sb-label { font-weight: 500; display: block; font-size: 0.75rem; }
+.sync-btn .sb-desc { font-size: 0.62rem; color: var(--text-dim); display: block; margin-top: 0.15rem; }
+.sync-btn.primary { border-color: var(--sage-mid); background: var(--sage-dim); color: var(--sage); }
+.sync-btn.primary:hover { background: var(--sage-mid); color: var(--bg); }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 2rem; left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface2); border: 1px solid var(--sage);
+  color: var(--sage); font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem; letter-spacing: 0.08em;
+  padding: 0.6rem 1.4rem; z-index: 9999;
+  opacity: 0; pointer-events: none; transition: opacity 0.3s ease; white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+
+/* IMPORT MODAL */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+  z-index: 5000; display: flex; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.modal-overlay.open { opacity: 1; pointer-events: all; }
+.modal-box {
+  background: var(--surface); border: 1px solid var(--border2);
+  padding: 2rem; max-width: 480px; width: 90%;
+}
+.modal-title { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 1rem; color: var(--text); margin-bottom: 0.4rem; }
+.modal-sub { font-size: 0.68rem; color: var(--text-dim); margin-bottom: 1.2rem; line-height: 1.5; }
+.modal-textarea {
+  width: 100%; height: 120px; background: var(--bg); border: 1px solid var(--border2);
+  color: var(--text); font-family: 'JetBrains Mono', monospace; font-size: 0.68rem;
+  padding: 0.8rem; resize: vertical; outline: none; transition: border-color 0.2s;
+}
+.modal-textarea:focus { border-color: var(--sage); }
+.modal-actions { display: flex; gap: 0.6rem; margin-top: 1rem; justify-content: flex-end; }
+.modal-btn {
+  padding: 0.45rem 1rem; font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; letter-spacing: 0.1em; text-transform: uppercase;
+  border: 1px solid var(--border2); background: transparent;
+  color: var(--text-mid); cursor: pointer; transition: all 0.2s;
+}
+.modal-btn:hover { border-color: var(--text-mid); color: var(--text); }
+.modal-btn.confirm { border-color: var(--sage-mid); color: var(--sage); background: var(--sage-dim); }
+.modal-btn.confirm:hover { background: var(--sage-mid); color: var(--bg); }
+/* ── PWA INSTALL BANNER ── */
+.install-banner {
+  position: fixed;
+  bottom: 0;
+  left: 0; right: 0;
+  background: var(--surface);
+  border-top: 2px solid var(--sage);
+  padding: 1rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  z-index: 8000;
+  transform: translateY(100%);
+  transition: transform 0.4s cubic-bezier(0.16,1,0.3,1);
+  box-shadow: 0 -4px 30px rgba(0,0,0,0.4);
+}
+.install-banner.visible { transform: translateY(0); }
+.install-banner-icon {
+  width: 44px; height: 44px;
+  background: var(--sage-dim);
+  border: 1px solid var(--sage-mid);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.4rem; flex-shrink: 0;
+}
+.install-banner-text { flex: 1; }
+.install-banner-text strong {
+  display: block;
+  font-family: 'Syne', sans-serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.1rem;
+}
+.install-banner-text span {
+  font-size: 0.65rem;
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+}
+.install-banner-actions { display: flex; gap: 0.5rem; flex-shrink: 0; }
+.install-btn {
+  padding: 0.45rem 0.9rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  border: 1px solid var(--border2);
+  background: transparent;
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.install-btn:hover { border-color: var(--text-dim); color: var(--text); }
+.install-btn.go {
+  background: var(--sage-dim);
+  border-color: var(--sage-mid);
+  color: var(--sage);
+}
+.install-btn.go:hover { background: var(--sage-mid); color: var(--bg); }
+
+/* safe area for iPhone notch / Android nav */
+@supports (padding-bottom: env(safe-area-inset-bottom)) {
+  .install-banner { padding-bottom: calc(1rem + env(safe-area-inset-bottom)); }
+  .session-panel { padding-bottom: calc(2.5rem + env(safe-area-inset-bottom)); }
+}
+</style>
+</head>
+<body>
+
+<!-- THEME TOGGLE -->
+<button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()">
+  <span class="toggle-icon" id="toggle-icon">☀️</span>
+  <span id="toggle-label">Light</span>
+</button>
+
+<!-- PWA INSTALL BANNER -->
+<div class="install-banner" id="install-banner">
+  <div class="install-banner-icon">📋</div>
+  <div class="install-banner-text">
+    <strong>Add SageGap Plan to Home Screen</strong>
+    <span>Access your plan anytime — no browser, no Claude needed. Works offline.</span>
+  </div>
+  <div class="install-banner-actions">
+    <button class="install-btn" onclick="dismissInstall()">Not now</button>
+    <button class="install-btn go" id="install-btn-go" onclick="triggerInstall()">Install</button>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="header-eyebrow">Solopreneur Operational Document · Agentic Build Plan</div>
+  <h1>
+    <span class="brand">SageGap</span>
+    <span class="sub">Agentic Workforce — Voice-First, Zero-to-Swarm</span>
+  </h1>
+  <div class="header-stats">
+    <div class="stat">
+      <span class="stat-label">Operator</span>
+      <span class="stat-value">David Johnson III</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Venture Focus</span>
+      <span class="stat-value green">SageGap Academic Systems</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Mission</span>
+      <span class="stat-value">Family-Owned Student Intelligence</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Default Timeline</span>
+      <span class="stat-value amber" id="header-timeline">60 Days</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">End Date</span>
+      <span class="stat-value" id="header-enddate">—</span>
+    </div>
+    <div class="stat">
+      <span class="stat-label">Started</span>
+      <span class="stat-value" id="header-started">—</span>
+    </div>
+    <div class="stat" style="margin-left:auto;">
+      <span class="stat-label" style="opacity:0">&nbsp;</span>
+      <button onclick="resetState()" style="
+        background:transparent;
+        border:1px solid var(--border2);
+        color:var(--text-dim);
+        font-family:'JetBrains Mono',monospace;
+        font-size:0.6rem;
+        letter-spacing:0.12em;
+        text-transform:uppercase;
+        padding:0.35rem 0.8rem;
+        cursor:pointer;
+        transition:all 0.2s;
+      " onmouseover="this.style.borderColor='var(--red)';this.style.color='var(--red)'"
+         onmouseout="this.style.borderColor='var(--border2)';this.style.color='var(--text-dim)'">
+        ↺ Reset Plan
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- TIMELINE CONTROLLER -->
+<div class="timeline-controller">
+  <div class="tc-inner">
+    <div class="tc-label">Plan Duration</div>
+    <div class="tc-display" id="tc-days">60<span>days</span></div>
+    <div class="tc-slider-wrap">
+      <input type="range" class="tc-slider" id="timeline-slider" min="14" max="180" value="60" step="1">
+      <div class="tc-marks">
+        <span>14d</span><span>30d</span><span>60d</span><span>90d</span><span>120d</span><span>180d</span>
+      </div>
+    </div>
+    <div class="tc-presets">
+      <button class="preset-btn" onclick="setDays(14)">Sprint<br>14d</button>
+      <button class="preset-btn" onclick="setDays(30)">Month<br>30d</button>
+      <button class="preset-btn active" onclick="setDays(60)">60d ✓</button>
+      <button class="preset-btn" onclick="setDays(90)">Quarter<br>90d</button>
+      <button class="preset-btn" onclick="setDays(180)">6mo<br>180d</button>
+    </div>
+  </div>
+  <div class="tc-note">↑ Drag the slider or tap a preset — all phase windows and dates adjust instantly. Use this when life happens.</div>
+</div>
+
+<!-- MAIN -->
+<main>
+
+  <!-- MISSION -->
+  <div class="section-head" style="margin-top:0">
+    <span class="section-num">00</span>
+    <span class="section-title">The Mandate</span>
+  </div>
+
+  <div class="mission">
+    <p>SageGap exists because <strong>families deserve to own their children's learning data</strong> — not hand it to districts, platforms, or systems that don't answer to them. You are a 16-year Title I teacher who has lived both sides of the IEP table. The agentic infrastructure you build isn't a productivity hack. It is the <strong>operating engine of a platform that protects students</strong>. Every agent you deploy buys back time you spend on mission-critical decisions only you can make.</p>
+  </div>
+
+  <!-- PROGRESS TRACKER -->
+  <div class="section-head">
+    <span class="section-num">01</span>
+    <span class="section-title">Overall Progress</span>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-label-row">
+      <span>PHASES COMPLETE: <span id="phases-complete">0 / 5</span></span>
+      <span id="progress-pct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+    </div>
+    <div class="progress-phases" id="progress-phases"></div>
+  </div>
+
+  <!-- TIMELINE VISUAL -->
+  <div class="section-head">
+    <span class="section-num">02</span>
+    <span class="section-title">Visual Timeline</span>
+  </div>
+
+  <div class="timeline-bar-section">
+    <div class="timeline-visual">
+      <div class="tl-bars" id="tl-bars"></div>
+    </div>
+  </div>
+
+  <!-- PHASES -->
+  <div class="section-head">
+    <span class="section-num">03</span>
+    <span class="section-title">The 5-Phase Build — Zero to SageGap Swarm</span>
+  </div>
+
+  <div class="phases" id="phases-container"></div>
+
+  <!-- VOICE LOOP -->
+  <div class="section-head">
+    <span class="section-num">04</span>
+    <span class="section-title">Daily Voice-First Operating Loop</span>
+  </div>
+
+  <div class="voice-loop">
+    <div class="vl-step">
+      <div class="vl-num">01</div>
+      <div class="vl-title">Brief</div>
+      <div class="vl-desc">5-min Wispr Flow voice memo. Describe what you're building, deciding, or unblocking for SageGap today. This is your command dispatch.</div>
+    </div>
+    <div class="vl-step">
+      <div class="vl-num">02</div>
+      <div class="vl-title">Dispatch</div>
+      <div class="vl-desc">Paste transcript into your active Claude Project. Pre-built prompts route it to the right agent: Research, Draft, Calibrate, or IEP Triage.</div>
+    </div>
+    <div class="vl-step">
+      <div class="vl-num">03</div>
+      <div class="vl-title">Work</div>
+      <div class="vl-desc">While agents run — you teach, parent, think. You're doing irreplaceable human work. The machine handles the production gap.</div>
+    </div>
+    <div class="vl-step">
+      <div class="vl-num">04</div>
+      <div class="vl-title">Review</div>
+      <div class="vl-desc">Return to outputs. You are editor, not author. Voice-annotate corrections: "make this warmer" or "add IDEA compliance reference here."</div>
+    </div>
+    <div class="vl-step">
+      <div class="vl-num">05</div>
+      <div class="vl-title">Ship</div>
+      <div class="vl-desc">Outputs land in GitLab, Notion, Family Covenant drafts, or outreach queue. Nothing lives in your head. Everything is filed and actionable.</div>
+    </div>
+  </div>
+
+  <!-- STACK -->
+  <div class="section-head">
+    <span class="section-num">05</span>
+    <span class="section-title">The SageGap No-Code Stack</span>
+  </div>
+
+  <div class="stack-grid">
+    <div class="stack-card">
+      <div class="sc-name">Claude Projects</div>
+      <div class="sc-role">Primary Brain + Memory</div>
+      <div class="sc-why">Persistent context per SageGap domain: IEP layer, Family Covenant, calibrate() engine, outreach. Each Project is a named team member with a specific scope.</div>
+      <div class="sc-cost">~$20/mo Pro</div>
+    </div>
+    <div class="stack-card">
+      <div class="sc-name">Wispr Flow</div>
+      <div class="sc-role">Voice Input Layer</div>
+      <div class="sc-why">Mac + Android. Dictate into any app — Claude, Notion, GitLab. Your voice brief becomes the prompt. Works on Galaxy S23 Ultra on the go.</div>
+      <div class="sc-cost">$10/mo</div>
+    </div>
+    <div class="stack-card">
+      <div class="sc-name">Relevance AI</div>
+      <div class="sc-role">No-Code Agent Builder</div>
+      <div class="sc-why">Visual drag-and-drop agent construction. Build your IEP Triage Agent, Accommodation Intelligence Agent, and calibrate() dispatcher without touching code.</div>
+      <div class="sc-cost">Free → $19/mo</div>
+    </div>
+    <div class="stack-card">
+      <div class="sc-name">Make.com</div>
+      <div class="sc-role">Automation Glue Layer</div>
+      <div class="sc-why">Connects Google Forms → Claude → Notion → Gmail with zero code. Powers your teacher feedback loop, family onboarding trigger, and weekly summaries.</div>
+      <div class="sc-cost">Free → $9/mo</div>
+    </div>
+    <div class="stack-card">
+      <div class="sc-name">Notion AI</div>
+      <div class="sc-role">Knowledge Base + Agent Memory</div>
+      <div class="sc-why">Houses your Prompt Library, SageGap architecture docs, skill atom sets, and Family Covenant drafts. AI layer lets agents read and write to it.</div>
+      <div class="sc-cost">$10/mo</div>
+    </div>
+    <div class="stack-card">
+      <div class="sc-name">Cursor IDE</div>
+      <div class="sc-role">AI-Assisted Code Bridge</div>
+      <div class="sc-why">When SageGap needs code — React components, calibrate() updates, API calls — you describe it and Cursor writes it. Closes the coding gap entirely.</div>
+      <div class="sc-cost">$20/mo</div>
+    </div>
+  </div>
+
+  <!-- AGENT CONQUEST MAP -->
+  <div class="section-head">
+    <span class="section-num">06</span>
+    <span class="section-title">SageGap Agent Conquest Map</span>
+  </div>
+
+  <table class="conquest-table">
+    <thead>
+      <tr>
+        <th>Agent Name</th>
+        <th>Domain</th>
+        <th>What It Does</th>
+        <th>Phase</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td class="ct-domain">Calibrate Agent</td>
+        <td>Academic Module</td>
+        <td>Ingests a teacher's proficiency input → cascades task design, support scaffolds, and complexity levels through the calibrate() logic. Outputs a classroom-ready lesson scaffold.</td>
+        <td><span class="phase-tag tag-sg">Phase 3</span></td>
+      </tr>
+      <tr>
+        <td class="ct-domain">IEP Triage Agent</td>
+        <td>Accommodation Intelligence</td>
+        <td>Reads uploaded IEP documents → surfaces accommodation flags → cross-references teacher feedback signals → returns a classroom-ready accommodation summary with confidence scores.</td>
+        <td><span class="phase-tag tag-sg">Phase 3</span></td>
+      </tr>
+      <tr>
+        <td class="ct-domain">Family Covenant Agent</td>
+        <td>Data Sovereignty Layer</td>
+        <td>Takes a parent's onboarding input → generates a plain-language Family Covenant draft → flags consent items that need human review before the Family Gate opens.</td>
+        <td><span class="phase-tag tag-am">Phase 4</span></td>
+      </tr>
+      <tr>
+        <td class="ct-domain">Skill Atom Curator</td>
+        <td">129-Atom Math Layer</td>
+        <td>Given a learning standard → maps to the relevant skill atom(s) → surfaces prerequisite atoms → suggests calibrated task types. Scales across subjects and grades.</td>
+        <td><span class="phase-tag tag-sg">Phase 3</span></td>
+      </tr>
+      <tr>
+        <td class="ct-domain">Content Pipeline Agent</td>
+        <td>Founder Brand</td>
+        <td>Receives a voice brief → outputs a LinkedIn post, newsletter section, or podcast outline in your established narrative voice — your parent-founder-teacher story, consistently told.</td>
+        <td><span class="phase-tag tag-sg">Phase 2</span></td>
+      </tr>
+      <tr>
+        <td class="ct-domain">Outreach Research Agent</td>
+        <td>Go-To-Market</td>
+        <td>Given a target school district or family network → researches key contacts, relevant pain points, and compliance context → drafts a personalized intro sequence aligned to SageGap's mission.</td>
+        <td><span class="phase-tag tag-am">Phase 4</span></td>
+      </tr>
+      <tr>
+        <td class="ct-domain">Johnson Sr. Archivist</td>
+        <td>Legacy / Advisory</td>
+        <td>Transcribes recorded sessions with your father → extracts teachable principles by theme → formats entries for the Master Teacher archive, podcast feed, or SageGap advisory content.</td>
+        <td><span class="phase-tag tag-am">Phase 5</span></td>
+      </tr>
+    </tbody>
+  </table>
+
+</main>
+
+<!-- SESSION CLOSER PANEL -->
+<div class="session-panel">
+  <div class="session-panel-inner">
+    <div class="session-title">⬛ Session Close Protocol</div>
+    <div class="session-subtitle">Complete all steps before closing — this is how you never lose progress across devices. Takes 60 seconds.</div>
+    <div class="session-grid">
+
+      <!-- CHECKLIST -->
+      <div class="checklist-wrap">
+        <h4>End-of-Session Checklist</h4>
+        <ul class="checklist" id="session-checklist">
+          <li onclick="toggleCheck(0)">
+            <div class="cl-box" id="cl-0"></div>
+            <div class="cl-text">
+              <span class="cl-step-num">STEP 1</span>
+              Update any phase statuses above that changed this session
+            </div>
+          </li>
+          <li onclick="toggleCheck(1)">
+            <div class="cl-box" id="cl-1"></div>
+            <div class="cl-text">
+              <span class="cl-step-num">STEP 2</span>
+              Adjust the timeline slider if your pace changed
+            </div>
+          </li>
+          <li onclick="toggleCheck(2)">
+            <div class="cl-box" id="cl-2"></div>
+            <div class="cl-text">
+              <span class="cl-step-num">STEP 3 — CRITICAL</span>
+              Click "Export &amp; Copy State" — a snapshot of your progress is now on your clipboard
+            </div>
+          </li>
+          <li onclick="toggleCheck(3)">
+            <div class="cl-box" id="cl-3"></div>
+            <div class="cl-text">
+              <span class="cl-step-num">STEP 4 — CRITICAL</span>
+              Paste that snapshot into your SageGap Notion page, Google Doc, or Notes app labeled "SageGap Plan State"
+            </div>
+          </li>
+          <li onclick="toggleCheck(4)">
+            <div class="cl-box" id="cl-4"></div>
+            <div class="cl-text">
+              <span class="cl-step-num">STEP 5</span>
+              On your next device, open this file → click "Import State" → paste the snapshot → done
+            </div>
+          </li>
+        </ul>
+        <div class="checklist-progress">
+          <div class="cl-track"><div class="cl-fill" id="cl-fill" style="width:0%"></div></div>
+          <div class="cl-pct" id="cl-pct">0 / 5</div>
+          <button class="cl-reset" onclick="resetChecklist()">↺ reset</button>
+        </div>
+      </div>
+
+      <!-- EXPORT / IMPORT -->
+      <div class="sync-wrap">
+        <h4>State Sync — Cross-Device</h4>
+        <div class="sync-actions">
+          <button class="sync-btn primary" onclick="exportState()">
+            <span class="sb-icon">📋</span>
+            <div>
+              <span class="sb-label">Export &amp; Copy State</span>
+              <span class="sb-desc">Copies your full progress snapshot to clipboard. Paste it anywhere — Notion, Notes, Google Doc, iMessage to yourself.</span>
+            </div>
+          </button>
+          <button class="sync-btn" onclick="downloadState()">
+            <span class="sb-icon">⬇️</span>
+            <div>
+              <span class="sb-label">Download State File</span>
+              <span class="sb-desc">Saves a .json file to your downloads. Store it in Google Drive for access from any device.</span>
+            </div>
+          </button>
+          <button class="sync-btn" onclick="openImportModal()">
+            <span class="sb-icon">⬆️</span>
+            <div>
+              <span class="sb-label">Import State</span>
+              <span class="sb-desc">On a new device? Paste your snapshot here to restore all progress, timeline, and phase statuses instantly.</span>
+            </div>
+          </button>
+          <button class="sync-btn" onclick="showLastExport()">
+            <span class="sb-icon">🕐</span>
+            <div>
+              <span class="sb-label">Show Last Export Time</span>
+              <span class="sb-desc">See when you last saved your state so you know if this device is current.</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- IMPORT MODAL -->
+<div class="modal-overlay" id="import-modal">
+  <div class="modal-box">
+    <div class="modal-title">Import Progress State</div>
+    <div class="modal-sub">Paste your exported snapshot below. This will overwrite your current progress on this device with the pasted state.</div>
+    <textarea class="modal-textarea" id="import-textarea" placeholder='Paste your state JSON here — e.g. {"totalDays":60,"phaseStatuses":[2,1,0,0,0],...}'></textarea>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closeImportModal()">Cancel</button>
+      <button class="modal-btn confirm" onclick="importState()">Import &amp; Apply</button>
+    </div>
+  </div>
+</div>
+
+<footer>
+  <div class="footer-brand">SageGap Academic Systems</div>
+  <div class="footer-meta">
+    David Johnson III · Founder & CEO<br>
+    MSD Wayne Township · Title I Classroom · 16 Years<br>
+    <span id="footer-timeline">60-Day Agentic Build Plan</span>
+  </div>
+</footer>
+
+<script>
+// ── THEME ──
+function toggleTheme() {
+  const html = document.documentElement;
+  const isLight = html.classList.toggle('light');
+  document.getElementById('toggle-icon').textContent = isLight ? '🌙' : '☀️';
+  document.getElementById('toggle-label').textContent = isLight ? 'Dark' : 'Light';
+  localStorage.setItem('sg-theme', isLight ? 'light' : 'dark');
+}
+
+// Restore saved preference or respect system preference
+(function() {
+  const saved = localStorage.getItem('sg-theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  if (saved === 'light' || (!saved && !prefersDark)) {
+    document.documentElement.classList.add('light');
+    document.getElementById('toggle-icon').textContent = '🌙';
+    document.getElementById('toggle-label').textContent = 'Dark';
+  }
+})();
+// ── PHASE DATA ──
+const PHASES = [
+  {
+    id: 1,
+    title: "The Fluent Prompter",
+    subtitle: "Command Language & Voice Setup",
+    weight: 0.15, // fraction of total days
+    color: "#6a8aaa",
+    learn: [
+      "<strong>Structured prompting:</strong> role, context, task, format, constraints — every time",
+      "Chain-of-thought: ask Claude to reason before it acts on SageGap problems",
+      "Output format control for SageGap: JSON skill atoms, markdown lesson scaffolds, tables",
+      "System prompt configuration — how to 'hire' an agent for a specific SageGap job",
+      "Voice brief discipline: 60-second spec with Wispr Flow into any Claude input"
+    ],
+    practice: [
+      "Pick one SageGap task daily — prompt it fully with role + context + format",
+      "Build your first Prompt Library in Notion: IEP, Calibrate, Family, Content categories",
+      "Dictate 3 prompts per day using Wispr Flow before typing anything",
+      "Save the best outputs — reverse-engineer what made the prompt work"
+    ],
+    exit: "You can produce a structured SageGap deliverable (lesson scaffold, accommodation summary, or Family Covenant section) from a single voice-dictated prompt with minimal cleanup."
+  },
+  {
+    id: 2,
+    title: "The Workflow Architect",
+    subtitle: "Chained Tasks & Automation",
+    weight: 0.20,
+    color: "#f0a84a",
+    learn: [
+      "Multi-step prompt chaining: output of Calibrate Step → input of Lesson Design Step",
+      "Claude Projects: persistent context per SageGap domain (IEP layer, family layer, content)",
+      "Make.com basics: trigger → AI step → output. No code required",
+      "Template building: voice brief → structured SageGap deliverable, every time",
+      "Teacher feedback loop design: form → Claude summary → actionable accommodation signal"
+    ],
+    practice: [
+      "Build the SageGap 5-step chain: voice note → proficiency → task design → scaffold → teacher brief",
+      "Create a Family Covenant update workflow triggered by a single voice input",
+      "Automate: teacher submits feedback form → Make.com → Claude summary → Notion log",
+      "Build your first Zap: Google Form response → Claude → Gmail draft reply"
+    ],
+    exit: "You have 3 running automated SageGap workflows that save meaningful time weekly. You can chain prompts end-to-end without code."
+  },
+  {
+    id: 3,
+    title: "The Agent Deployer",
+    subtitle: "First Live SageGap Agents",
+    weight: 0.25,
+    color: "#4ade9a",
+    learn: [
+      "What makes an agent: memory + tools + iteration loops vs. a one-shot prompt",
+      "Relevance AI: build no-code agent pipelines visually for SageGap workflows",
+      "Giving agents tools: web search, document reading, Notion read/write",
+      "Scope definition: how to constrain an agent so it stays in its SageGap lane",
+      "Quality control prompts: how agents flag their own uncertainty for your review"
+    ],
+    practice: [
+      "Deploy <strong>Calibrate Agent:</strong> ingests proficiency input → returns full scaffold using calibrate() logic",
+      "Deploy <strong>IEP Triage Agent:</strong> reads uploaded IEP → surfaces flags → maps to teacher actions",
+      "Deploy <strong>Content Agent:</strong> voice brief → LinkedIn post or newsletter section in your voice",
+      "Test each agent 10 times — log failure modes and refine the system prompt"
+    ],
+    exit: "3 named SageGap agents are live, briefable by voice, and consistently returning on-mission outputs. You've replaced 5+ hours/week of manual cognitive labor."
+  },
+  {
+    id: 4,
+    title: "The Swarm Commander",
+    subtitle: "Multi-Agent Coordination",
+    weight: 0.25,
+    color: "#e0904a",
+    learn: [
+      "Swarm architecture: orchestrator agent routes to specialist subagents",
+      "Agent handoff: how context passes between Calibrate, IEP, and Family agents",
+      "Human-in-the-loop checkpoints: where you approve before agents touch family data",
+      "n8n or Make.com: visual multi-agent flow design for SageGap's core intelligence layer",
+      "Monitoring and trust: building dashboards to review agent output quality over time"
+    ],
+    practice: [
+      "Build the SageGap Orchestrator: voice note → routes to Calibrate, IEP, or Family Covenant agent",
+      "Deploy <strong>Family Covenant Agent:</strong> parent onboarding input → plain-language draft → consent flags",
+      "Deploy <strong>Outreach Research Agent:</strong> target district → contacts + pain points → intro sequence",
+      "Wire the Skill Atom Curator: standard → relevant atoms → prerequisite map → task suggestions"
+    ],
+    exit: "A complex voice brief can be routed through multiple SageGap agents, returning a reviewable, on-mission output. You spend time on decisions, not production."
+  },
+  {
+    id: 5,
+    title: "The Autonomous Operator",
+    subtitle: "Systems That Run SageGap",
+    weight: 0.15,
+    color: "#9a7adc",
+    learn: [
+      "Scheduled agents: pipelines triggered by time, form submission, or teacher action",
+      "Persistent memory: agents that know your pilot teachers, their students, and IEP history",
+      "Self-improving loops: agents that flag uncertainty for human review before shipping",
+      "Light API integration: Claude API powering SageGap's calibrate() as a real product feature",
+      "Cursor + Claude Artifacts: building internal SageGap tools with AI-assisted code"
+    ],
+    practice: [
+      "Deploy <strong>Johnson Sr. Archivist Agent:</strong> recorded sessions → Master Teacher archive entries",
+      "Wire the Teacher Copilot MVP: HMH + iLearn data → classroom-actionable intelligence dashboard",
+      "Set up scheduled weekly: accommodation signal digest → teacher email → Notion log",
+      "Present the full swarm to 2–3 pilot teachers — this is your first live SageGap demo"
+    ],
+    exit: "SageGap's core intelligence layer runs as an agent network. calibrate(), IEP triage, and family comms operate as automated loops. You are the strategic brain — machines handle the rest."
+  }
+];
+
+const STORAGE_KEY = 'sg-plan-v1';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return null;
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      totalDays,
+      phaseStatuses,
+      startDate: startDate.toISOString()
+    }));
+  } catch(e) {}
+}
+
+function resetState() {
+  if (!confirm('Reset all progress and timeline to defaults? This cannot be undone.')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  location.reload();
+}
+
+const saved = loadState();
+let totalDays = saved ? saved.totalDays : 60;
+let phaseStatuses = saved ? saved.phaseStatuses : [0, 0, 0, 0, 0];
+let startDate = saved && saved.startDate ? new Date(saved.startDate) : new Date();
+
+function computePhaseWindows(days) {
+  let start = 0;
+  return PHASES.map(p => {
+    const dur = Math.max(3, Math.round(p.weight * days));
+    const end = start + dur;
+    const w = { start, end, dur };
+    start = end;
+    return w;
+  });
+}
+
+function dayLabel(d) {
+  if (d === 0) return 'Day 1';
+  return `Day ${d + 1}`;
+}
+
+function getEndDate(days) {
+  const d = new Date(startDate);
+  d.setDate(d.getDate() + days);
+  return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+function updateTimeline(days) {
+  totalDays = days;
+  const windows = computePhaseWindows(days);
+
+  // Header
+  document.getElementById('tc-days').innerHTML = `${days}<span>days</span>`;
+  document.getElementById('header-timeline').textContent = `${days} Days`;
+  document.getElementById('header-enddate').textContent = getEndDate(days);
+  document.getElementById('footer-timeline').textContent = `${days}-Day Agentic Build Plan`;
+
+  // Preset buttons
+  document.querySelectorAll('.preset-btn').forEach(btn => btn.classList.remove('active'));
+  const presetMap = { 14: 0, 30: 1, 60: 2, 90: 3, 180: 4 };
+  if (presetMap[days] !== undefined) {
+    document.querySelectorAll('.preset-btn')[presetMap[days]].classList.add('active');
+  }
+
+  // Timeline bars
+  const barsEl = document.getElementById('tl-bars');
+  barsEl.innerHTML = '';
+  const colors = ['#6a8aaa','#f0a84a','#4ade9a','#e0904a','#9a7adc'];
+  PHASES.forEach((p, i) => {
+    const w = windows[i];
+    const leftPct = (w.start / days) * 100;
+    const widthPct = (w.dur / days) * 100;
+    const row = document.createElement('div');
+    row.className = 'tl-row';
+    row.innerHTML = `
+      <div class="tl-row-label" title="${p.title}">${p.title.split(' ').slice(2).join(' ') || p.title}</div>
+      <div class="tl-track">
+        <div class="tl-fill" style="left:${leftPct}%; width:${widthPct}%; background:${colors[i]};">
+          ${w.dur}d
+        </div>
+      </div>
+    `;
+    barsEl.appendChild(row);
+  });
+
+  // Phase windows in cards
+  document.querySelectorAll('.phase-window').forEach((el, i) => {
+    const w = windows[i];
+    el.textContent = `${dayLabel(w.start)} – ${dayLabel(w.end - 1)} · ${w.dur} days`;
+  });
+
+  // Slider sync
+  document.getElementById('timeline-slider').value = days;
+  saveState();
+}
+
+function setDays(d) {
+  updateTimeline(d); // saveState called inside updateTimeline
+}
+
+// Render phases
+function renderPhases() {
+  const container = document.getElementById('phases-container');
+  container.innerHTML = '';
+  const statusLabels = ['Not Started', '▶ In Progress', '✓ Complete'];
+  const statusClasses = ['', 'in-progress', 'complete'];
+
+  PHASES.forEach((p, i) => {
+    const div = document.createElement('div');
+    div.className = 'phase';
+    div.id = `phase-${i}`;
+    div.innerHTML = `
+      <div class="phase-header" onclick="togglePhase(${i}, event)">
+        <div class="phase-index">0${p.id}</div>
+        <div class="phase-title-block">
+          <h3>${p.title}</h3>
+          <div class="phase-window"></div>
+        </div>
+        <button class="phase-status-btn ${statusClasses[phaseStatuses[i]]}"
+          onclick="cycleStatus(${i}, event)">
+          ${statusLabels[phaseStatuses[i]]}
+        </button>
+        <div class="phase-chevron">▼</div>
+      </div>
+      <div class="phase-body">
+        <div style="font-family:'Instrument Serif',serif; font-style:italic; font-size:0.9rem; color:var(--text-dim); margin-bottom:1.2rem;">${p.subtitle}</div>
+        <div class="phase-grid">
+          <div class="phase-col">
+            <h4>What you learn & build</h4>
+            <ul class="task-list">
+              ${p.learn.map(t => `<li>${t}</li>`).join('')}
+            </ul>
+          </div>
+          <div class="phase-col">
+            <h4>SageGap daily practice</h4>
+            <ul class="task-list">
+              ${p.practice.map(t => `<li>${t}</li>`).join('')}
+            </ul>
+          </div>
+        </div>
+        <div class="exit-condition">
+          <div class="ec-label">Phase Exit Condition</div>
+          <p>${p.exit}</p>
+        </div>
+      </div>
+    `;
+    container.appendChild(div);
+  });
+}
+
+function togglePhase(i, e) {
+  if (e.target.classList.contains('phase-status-btn')) return;
+  const el = document.getElementById(`phase-${i}`);
+  el.classList.toggle('open');
+}
+
+function cycleStatus(i, e) {
+  e.stopPropagation();
+  phaseStatuses[i] = (phaseStatuses[i] + 1) % 3;
+  const statusLabels = ['Not Started', '▶ In Progress', '✓ Complete'];
+  const statusClasses = ['', 'in-progress', 'complete'];
+  const btn = document.querySelector(`#phase-${i} .phase-status-btn`);
+  btn.textContent = statusLabels[phaseStatuses[i]];
+  btn.className = `phase-status-btn ${statusClasses[phaseStatuses[i]]}`;
+
+  // Auto-collapse on complete
+  if (phaseStatuses[i] === 2) {
+    document.getElementById(`phase-${i}`).classList.remove('open');
+  }
+
+  updateProgress();
+  saveState();
+}
+
+function updateProgress() {
+  const complete = phaseStatuses.filter(s => s === 2).length;
+  const pct = Math.round((complete / 5) * 100);
+  document.getElementById('phases-complete').textContent = `${complete} / 5`;
+  document.getElementById('progress-pct').textContent = `${pct}%`;
+  document.getElementById('progress-fill').style.width = pct + '%';
+
+  const colors = ['#6a8aaa','#f0a84a','#4ade9a','#e0904a','#9a7adc'];
+  const seg = document.getElementById('progress-phases');
+  seg.innerHTML = PHASES.map((p, i) => {
+    const fill = phaseStatuses[i] === 2 ? colors[i] : phaseStatuses[i] === 1 ? colors[i] + '80' : 'var(--border)';
+    return `<div class="progress-phase-seg" style="flex:${p.weight};background:${fill};"></div>`;
+  }).join('');
+}
+
+// Slider
+document.getElementById('timeline-slider').addEventListener('input', function() {
+  updateTimeline(parseInt(this.value));
+});
+
+// Init
+renderPhases();
+updateTimeline(totalDays);
+updateProgress();
+
+// Restore open state — open first incomplete phase
+const firstIncomplete = phaseStatuses.findIndex(s => s < 2);
+if (firstIncomplete !== -1) {
+  document.getElementById(`phase-${firstIncomplete}`).classList.add('open');
+} else {
+  document.getElementById('phase-0').classList.add('open');
+}
+
+// Show started-on date in header
+const startedEl = document.getElementById('header-started');
+if (startedEl) {
+  startedEl.textContent = startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+}
+
+// ── TOAST ──
+function showToast(msg, duration = 3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), duration);
+}
+
+// ── BUILD EXPORT PAYLOAD ──
+function buildExportPayload() {
+  return {
+    version: 'sg-plan-v1',
+    totalDays,
+    phaseStatuses,
+    startDate: startDate.toISOString(),
+    lastExported: new Date().toISOString()
+  };
+}
+
+// ── EXPORT: copy to clipboard ──
+function exportState() {
+  const json = JSON.stringify(buildExportPayload());
+  navigator.clipboard.writeText(json).then(() => {
+    recordExportTime();
+    showToast('✓ Copied — paste into Notion, Notes, or Google Doc now');
+    if (!checklistState[2]) toggleCheck(2);
+  }).catch(() => {
+    document.getElementById('import-textarea').value = json;
+    openImportModal();
+    showToast('Clipboard blocked — copy text manually from the box below', 4000);
+  });
+}
+
+// ── EXPORT: download file ──
+function downloadState() {
+  const json = JSON.stringify(buildExportPayload(), null, 2);
+  const blob = new Blob([json], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `sagegap-plan-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+  recordExportTime();
+  showToast('⬇ File downloaded — save to Google Drive for cross-device access');
+}
+
+function recordExportTime() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    raw.lastExported = new Date().toISOString();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(raw));
+  } catch(e) {}
+}
+
+// ── IMPORT: open modal ──
+function openImportModal() {
+  document.getElementById('import-textarea').value = '';
+  document.getElementById('import-modal').classList.add('open');
+}
+
+function closeImportModal() {
+  document.getElementById('import-modal').classList.remove('open');
+}
+
+// ── IMPORT: apply pasted state ──
+function importState() {
+  const raw = document.getElementById('import-textarea').value.trim();
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed.phaseStatuses || !Array.isArray(parsed.phaseStatuses)) throw new Error('bad format');
+    phaseStatuses = parsed.phaseStatuses;
+    totalDays = parsed.totalDays || 60;
+    startDate = parsed.startDate ? new Date(parsed.startDate) : new Date();
+    saveState();
+    renderPhases();
+    updateTimeline(totalDays);
+    updateProgress();
+    const idx = phaseStatuses.findIndex(s => s < 2);
+    document.getElementById(`phase-${idx !== -1 ? idx : 0}`).classList.add('open');
+    const el = document.getElementById('header-started');
+    if (el) el.textContent = startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    closeImportModal();
+    showToast('✓ Progress restored from snapshot');
+    if (!checklistState[4]) toggleCheck(4);
+  } catch(e) {
+    showToast('⚠ Invalid state — check your paste and try again');
+  }
+}
+
+// ── SHOW LAST EXPORT TIME ──
+function showLastExport() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    if (raw.lastExported) {
+      const d = new Date(raw.lastExported);
+      showToast(`Last exported: ${d.toLocaleString('en-US', { month:'short', day:'numeric', hour:'numeric', minute:'2-digit' })}`, 4000);
+    } else {
+      showToast('No export recorded on this device yet');
+    }
+  } catch(e) { showToast('No export history found'); }
+}
+
+// ── SESSION CHECKLIST ──
+let checklistState = [false, false, false, false, false];
+
+function toggleCheck(i) {
+  checklistState[i] = !checklistState[i];
+  const li = document.querySelectorAll('#session-checklist li')[i];
+  const box = document.getElementById(`cl-${i}`);
+  li.classList.toggle('checked', checklistState[i]);
+  box.textContent = checklistState[i] ? '✓' : '';
+  updateChecklistProgress();
+}
+
+function updateChecklistProgress() {
+  const done = checklistState.filter(Boolean).length;
+  document.getElementById('cl-fill').style.width = Math.round((done/5)*100) + '%';
+  document.getElementById('cl-pct').textContent = `${done} / 5`;
+  if (done === 5) setTimeout(() => showToast('✓ Session closed properly — progress is safe across devices'), 400);
+}
+
+function resetChecklist() {
+  checklistState = [false, false, false, false, false];
+  document.querySelectorAll('#session-checklist li').forEach(li => li.classList.remove('checked'));
+  document.querySelectorAll('.cl-box').forEach(b => b.textContent = '');
+  updateChecklistProgress();
+}
+
+// Close import modal on backdrop click
+document.getElementById('import-modal').addEventListener('click', function(e) {
+  if (e.target === this) closeImportModal();
+});
+
+// ── PWA: GENERATE ICON ──
+function generateIcon(size) {
+  const canvas = document.createElement('canvas');
+  canvas.width = size; canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  const r = size * 0.18;
+  // Background
+  ctx.fillStyle = '#080c10';
+  ctx.beginPath();
+  ctx.roundRect(0, 0, size, size, r);
+  ctx.fill();
+  // Green border accent
+  ctx.strokeStyle = '#4ade9a';
+  ctx.lineWidth = size * 0.04;
+  ctx.beginPath();
+  ctx.roundRect(size*0.06, size*0.06, size*0.88, size*0.88, r * 0.7);
+  ctx.stroke();
+  // "SG" text
+  ctx.fillStyle = '#4ade9a';
+  ctx.font = `900 ${size * 0.38}px sans-serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('SG', size / 2, size * 0.48);
+  // Small dot accent
+  ctx.fillStyle = '#f0a84a';
+  ctx.beginPath();
+  ctx.arc(size * 0.72, size * 0.72, size * 0.06, 0, Math.PI * 2);
+  ctx.fill();
+  return canvas.toDataURL('image/png');
+}
+
+// ── PWA: INJECT MANIFEST ──
+(function injectManifest() {
+  const icon192 = generateIcon(192);
+  const icon512 = generateIcon(512);
+
+  const manifest = {
+    name: 'SageGap · Agentic Build Plan',
+    short_name: 'SageGap Plan',
+    description: '60-Day Agentic Build Plan — David Johnson III',
+    start_url: window.location.href,
+    display: 'standalone',
+    orientation: 'portrait-primary',
+    background_color: '#080c10',
+    theme_color: '#080c10',
+    icons: [
+      { src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' },
+      { src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }
+    ]
+  };
+
+  const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  document.getElementById('pwa-manifest').href = url;
+
+  // Apple touch icon
+  document.getElementById('apple-touch-icon').href = icon192;
+  document.getElementById('favicon').href = icon192;
+})();
+
+// ── PWA: SERVICE WORKER (inline via blob) ──
+(function registerSW() {
+  if (!('serviceWorker' in navigator)) return;
+
+  const swCode = `
+const CACHE = 'sagegap-plan-v1';
+const OFFLINE_URL = self.location.href;
+
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open(CACHE).then(cache => cache.add(OFFLINE_URL)).catch(() => {})
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil(caches.keys().then(keys =>
+    Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))
+  ));
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', e => {
+  if (e.request.mode === 'navigate') {
+    e.respondWith(
+      fetch(e.request).catch(() => caches.match(OFFLINE_URL))
+    );
+  }
+});
+`;
+
+  const swBlob = new Blob([swCode], { type: 'application/javascript' });
+  const swUrl = URL.createObjectURL(swBlob);
+
+  navigator.serviceWorker.register(swUrl, { scope: './' })
+    .then(() => console.log('[SageGap PWA] Service worker registered'))
+    .catch(err => console.warn('[SageGap PWA] SW registration failed:', err));
+})();
+
+// ── PWA: INSTALL PROMPT ──
+let deferredInstallPrompt = null;
+
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  // Show banner after 2s if not previously dismissed
+  if (!localStorage.getItem('sg-install-dismissed')) {
+    setTimeout(() => {
+      document.getElementById('install-banner').classList.add('visible');
+    }, 2000);
+  }
+});
+
+function triggerInstall() {
+  if (deferredInstallPrompt) {
+    deferredInstallPrompt.prompt();
+    deferredInstallPrompt.userChoice.then(result => {
+      if (result.outcome === 'accepted') {
+        showToast('✓ SageGap Plan added to your home screen');
+        document.getElementById('install-banner').classList.remove('visible');
+      }
+      deferredInstallPrompt = null;
+    });
+  } else {
+    // Fallback: show manual instructions
+    showManualInstallGuide();
+  }
+}
+
+function dismissInstall() {
+  document.getElementById('install-banner').classList.remove('visible');
+  localStorage.setItem('sg-install-dismissed', '1');
+}
+
+window.addEventListener('appinstalled', () => {
+  showToast('✓ Installed — find SageGap Plan on your home screen');
+  document.getElementById('install-banner').classList.remove('visible');
+});
+
+// ── MANUAL INSTALL GUIDE (fallback for local file / non-Chrome) ──
+function showManualInstallGuide() {
+  const isAndroid = /Android/i.test(navigator.userAgent);
+  const isIOS = /iPhone|iPad/i.test(navigator.userAgent);
+  let msg = '';
+  if (isAndroid) {
+    msg = 'Chrome: tap ⋮ menu → "Add to Home screen" → Install';
+  } else if (isIOS) {
+    msg = 'Safari: tap Share → "Add to Home Screen" → Add';
+  } else {
+    msg = 'Host on GitHub Pages, then open in Chrome on your phone and tap Install';
+  }
+  showToast(msg, 6000);
+}
+
+// Show install guide button in session panel if PWA prompt unavailable after load
+setTimeout(() => {
+  if (!deferredInstallPrompt && !window.matchMedia('(display-mode: standalone)').matches) {
+    const syncWrap = document.querySelector('.sync-actions');
+    if (syncWrap && !document.getElementById('manual-install-btn')) {
+      const btn = document.createElement('button');
+      btn.id = 'manual-install-btn';
+      btn.className = 'sync-btn';
+      btn.onclick = showManualInstallGuide;
+      btn.innerHTML = `
+        <span class="sb-icon">📱</span>
+        <div>
+          <span class="sb-label">How to Add to Home Screen</span>
+          <span class="sb-desc">Step-by-step instructions for Galaxy S23 Ultra (Chrome) and iPhone (Safari).</span>
+        </div>`;
+      syncWrap.appendChild(btn);
+    }
+  }
+}, 3000);
+
+// Update theme-color meta when theme toggles
+const _origToggleTheme = toggleTheme;
+function toggleTheme() {
+  _origToggleTheme();
+  const isLight = document.documentElement.classList.contains('light');
+  document.getElementById('theme-color-meta').content = isLight ? '#f0f6f2' : '#080c10';
+}
+</script>
+
+</body>
+</html>
